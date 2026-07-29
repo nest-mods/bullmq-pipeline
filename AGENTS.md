@@ -17,7 +17,7 @@ This repository is a Deno workspace for the future Node/NestJS npm library
 - Treat the root `deno.lock` as authoritative. Deno manages `node_modules`,
   which remains ignored.
 - Run `deno install --frozen` and `deno task check` before committing. Run
-  `deno task test:dashboard` for dashboard integration changes.
+  relevant Deno test files directly for dashboard changes.
 - Check the root `deno.json` for additional package or E2E tasks added later.
 
 ## Implementation Boundaries
@@ -35,12 +35,13 @@ This repository is a Deno workspace for the future Node/NestJS npm library
 
 ## Testing And Data Safety
 
-- Verify dashboard integration behavior with `deno task test:dashboard`. It uses
-  the real `diluka/bull-board:next` image plus disposable Docker Redis and Nginx
-  with authentication enabled. Do not replace this critical E2E path with mocks.
+- Run local verification with host processes. Start the test application and its
+  fixtures directly, then exercise the local dashboard URL in a browser.
+- Do not use Docker or Docker Compose to test this repository.
+- Run focused automated checks with `deno test -A <test-files...>`.
 - Never read from or write to production or formal data sources during
   development or tests.
-- Redis writes in tests must target disposable Docker fixtures only.
+- Redis writes in tests must target disposable local fixtures only.
 
 ## Formatting, Generated Files, And Documentation
 

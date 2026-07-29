@@ -53,6 +53,9 @@ BULL_BOARD_EXTENSIONS='["https://raw.githubusercontent.com/nest-mods/bullmq-pipe
   job URLs also retain a configured Bull Board proxy path.
 - Run data refreshes only when the page opens or the user selects **Refresh**.
   Refresh reloads the current list or run page from its initial position.
+- The Stage graph supports grab-to-pan from its background and Stage cards.
+  Status controls remain directly clickable, and native scrollbars stay
+  available for precise navigation.
 - Every Stage remains folded at every Node count. Stage summaries and Node rows
   use distinct pending, running, retrying, completed, and failed treatments.
 - The graph draws one edge for each real parent Stage relationship. Individual
