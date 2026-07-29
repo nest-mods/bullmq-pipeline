@@ -426,6 +426,67 @@ const STATUS_ORDER: PipelineNodeStatus[] = [
     });
   }
 
+  function enableGraphPanning(viewport: HTMLElement): void {
+    const interactiveControl =
+      'a[href], button:not(:disabled), input:not(:disabled), ' +
+      'select:not(:disabled), textarea:not(:disabled), ' +
+      '[contenteditable="true"], [role="button"]:not([aria-disabled="true"])';
+    let activePointerId: number | undefined;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let scrollStartLeft = 0;
+    let scrollStartTop = 0;
+
+    function stopPanning(pointerId: number): void {
+      if (pointerId !== activePointerId) return;
+
+      activePointerId = undefined;
+      viewport.classList.remove('is-dragging');
+      if (viewport.hasPointerCapture(pointerId)) {
+        viewport.releasePointerCapture(pointerId);
+      }
+    }
+
+    viewport.addEventListener('pointerdown', (event) => {
+      const target = event.target;
+      const startsOnControl = target instanceof Element &&
+        target.closest(interactiveControl);
+      if (
+        activePointerId !== undefined || !event.isPrimary ||
+        event.button !== 0 || event.pointerType === 'touch' || startsOnControl
+      ) {
+        return;
+      }
+
+      activePointerId = event.pointerId;
+      pointerStartX = event.clientX;
+      pointerStartY = event.clientY;
+      scrollStartLeft = viewport.scrollLeft;
+      scrollStartTop = viewport.scrollTop;
+      viewport.setPointerCapture(event.pointerId);
+      viewport.classList.add('is-dragging');
+      event.preventDefault();
+    });
+
+    viewport.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== activePointerId) return;
+
+      viewport.scrollLeft = scrollStartLeft - (event.clientX - pointerStartX);
+      viewport.scrollTop = scrollStartTop - (event.clientY - pointerStartY);
+      event.preventDefault();
+    });
+
+    viewport.addEventListener('pointerup', (event) => {
+      stopPanning(event.pointerId);
+    });
+    viewport.addEventListener('pointercancel', (event) => {
+      stopPanning(event.pointerId);
+    });
+    viewport.addEventListener('lostpointercapture', (event) => {
+      stopPanning(event.pointerId);
+    });
+  }
+
   function pipelineGraph(
     stages: PipelineStageSummary[],
     inspect: (stage: PipelineStageSummary, status: PipelineNodeStatus) => void,
@@ -452,6 +513,7 @@ const STATUS_ORDER: PipelineNodeStatus[] = [
 
     append(canvas, connectors, columns);
     viewport.append(canvas);
+    enableGraphPanning(viewport);
 
     redrawEdges = () => updateEdges(stages, canvas, connectors);
     requestAnimationFrame(redrawEdges);

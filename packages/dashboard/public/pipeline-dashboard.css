@@ -361,6 +361,8 @@ code {
     linear-gradient(var(--separator) 1px, transparent 1px),
     rgb(250 252 252 / 78%);
   background-size: 100% 34px;
+  cursor: grab;
+  user-select: none;
 }
 
 .graph-canvas {
@@ -524,6 +526,10 @@ code {
   color: var(--muted);
   cursor: default;
   opacity: 0.46;
+}
+
+.graph-viewport .stage-status:disabled {
+  cursor: grab;
 }
 
 .stage-status strong {
@@ -727,6 +733,11 @@ code {
   color: var(--muted);
   font-size: 11px;
   text-align: center;
+}
+
+.graph-viewport.is-dragging,
+.graph-viewport.is-dragging * {
+  cursor: grabbing;
 }
 
 .connectors {

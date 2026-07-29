@@ -188,17 +188,71 @@ try {
         ?.trim() === 'Page 2',
   );
 
-  const scrolledDistance = await page.$eval(
+  const graphPanStart = await page.$eval(
     '[data-testid="pipeline-graph"]',
     (viewport) => {
       viewport.scrollLeft = Math.min(
         640,
         viewport.scrollWidth - viewport.clientWidth,
       );
-      return viewport.scrollLeft;
+      const viewportRect = viewport.getBoundingClientRect();
+      const visibleCard = [...viewport.querySelectorAll('.stage-card')].find(
+        (card) => {
+          const cardRect = card.getBoundingClientRect();
+          return cardRect.left >= viewportRect.left &&
+            cardRect.right <= viewportRect.right;
+        },
+      );
+      if (!visibleCard) {
+        throw new Error('the scrolled graph must expose a full Stage card');
+      }
+      const cardRect = visibleCard.getBoundingClientRect();
+      return {
+        cursor: getComputedStyle(viewport).cursor,
+        scrollLeft: viewport.scrollLeft,
+        start: {
+          x: cardRect.left + 24,
+          y: cardRect.top + 36,
+        },
+      };
     },
   );
-  assert.ok(scrolledDistance > 0, 'the Stage graph must scroll horizontally');
+  assert.ok(
+    graphPanStart.scrollLeft > 0,
+    'the Stage graph must scroll horizontally',
+  );
+  assert.equal(graphPanStart.cursor, 'grab');
+
+  await page.mouse.move(graphPanStart.start.x, graphPanStart.start.y);
+  await page.mouse.down();
+  await page.mouse.move(
+    graphPanStart.start.x + 140,
+    graphPanStart.start.y,
+    { steps: 5 },
+  );
+  const graphWhileDragging = await page.$eval(
+    '[data-testid="pipeline-graph"]',
+    (viewport) => ({
+      cursor: getComputedStyle(viewport).cursor,
+      dragging: viewport.classList.contains('is-dragging'),
+      scrollLeft: viewport.scrollLeft,
+    }),
+  );
+  assert.equal(graphWhileDragging.cursor, 'grabbing');
+  assert.equal(graphWhileDragging.dragging, true);
+  assert.ok(
+    graphWhileDragging.scrollLeft < graphPanStart.scrollLeft,
+    'dragging a Stage card must pan the graph',
+  );
+  await page.mouse.up();
+  assert.deepEqual(
+    await page.$eval('[data-testid="pipeline-graph"]', (viewport) => ({
+      cursor: getComputedStyle(viewport).cursor,
+      dragging: viewport.classList.contains('is-dragging'),
+    })),
+    { cursor: 'grab', dragging: false },
+  );
+
   await clickSelectorAndWaitForNavigation(page, '.refresh-button');
   await page.waitForFunction(
     () =>
