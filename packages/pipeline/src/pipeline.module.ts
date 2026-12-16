@@ -23,6 +23,7 @@ import { PipelineRegistry } from './pipeline-registry';
 import { PipelineRunContextStore } from './pipeline-run-context.store';
 import { PipelineRunService } from './pipeline-run.service';
 import { PipelineScopeCoordinator } from './pipeline-scope.coordinator';
+import { PipelineStateRedis } from './pipeline-state-redis';
 import { PipelineWorkerRegistrar } from './pipeline-worker.registrar';
 
 @Global()
@@ -47,6 +48,7 @@ import { PipelineWorkerRegistrar } from './pipeline-worker.registrar';
     PipelineRunContextStore,
     PipelineRunService,
     PipelineScopeCoordinator,
+    PipelineStateRedis,
     PipelineWorkerRegistrar,
   ],
   exports: [PipelineContextStorage],

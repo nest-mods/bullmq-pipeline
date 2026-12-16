@@ -1,5 +1,5 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import type Redis from 'ioredis';
 import {
   CLAIM_READY_SCOPE_TRANSITION_SCRIPT,
   CLEANUP_EXPIRED_RUNS_SCRIPT,
@@ -15,8 +15,8 @@ import {
 } from './pipeline-execution.scripts';
 import type { PipelineJobAddition } from './pipeline-job.types';
 import { PipelineNamespace } from './pipeline-namespace';
-import { PIPELINE_OPTIONS, type PipelineOptions } from './pipeline-options';
 import { normalizePipelinePayload } from './pipeline-payload';
+import { PipelineStateRedis } from './pipeline-state-redis';
 import { PipelineNodeStatus, PipelineStatus } from './pipeline.types';
 
 const PIPELINE_RETENTION_SECONDS = 24 * 60 * 60;
@@ -104,10 +104,10 @@ export class PipelineExecutionStore implements OnModuleInit {
   private readonly redis: Redis;
 
   constructor(
-    @Inject(PIPELINE_OPTIONS) options: PipelineOptions,
+    state: PipelineStateRedis,
     private readonly namespace: PipelineNamespace,
   ) {
-    this.redis = options.connection;
+    this.redis = state.client;
   }
 
   async onModuleInit(): Promise<void> {

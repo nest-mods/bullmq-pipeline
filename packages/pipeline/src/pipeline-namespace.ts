@@ -7,11 +7,6 @@ export class PipelineNamespace {
   readonly prefix: string;
 
   constructor(@Inject(PIPELINE_OPTIONS) options: PipelineOptions) {
-    if (options.connection.options.keyPrefix) {
-      throw new Error(
-        'Pipeline does not support ioredis keyPrefix; use PipelineOptions.prefix instead',
-      );
-    }
     this.prefix = options.prefix ?? 'pipeline';
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(this.prefix)) {
       throw new Error(

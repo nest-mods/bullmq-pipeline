@@ -14,6 +14,7 @@ import {
 } from '@nest-mods/bullmq-pipeline';
 import { PipelineBullMqTransport } from '../dist/pipeline-bullmq.transport.js';
 import { PipelineExecutionStore } from '../dist/pipeline-execution.store.js';
+import { PipelineRunContextStore } from '../dist/pipeline-run-context.store.js';
 import { PipelineScopeCoordinator } from '../dist/pipeline-scope.coordinator.js';
 
 const port = Number(process.env.PIPELINE_TEST_REDIS_PORT);
@@ -34,7 +35,6 @@ test('rejects an unclosed fork and invalid worker concurrency', () => {
 async function fixture(t, failItem = false) {
   const prefix = `test-${randomUUID()}`;
   const connection = { host: '127.0.0.1', port };
-  const redis = new Redis(connection);
   const events = [];
   const retry = { jobOptions: () => ({ attempts: 2 }) };
   class Item extends PipelineHost {
@@ -82,15 +82,25 @@ async function fixture(t, failItem = false) {
     imports: [PipelineModule.forRootAsync({
       useFactory: () => ({
         prefix,
-        connection: redis,
+        connection,
         bullmq: { connection, prefix },
       }),
     })],
     providers: [Item, Batch],
   }).compile();
+  const redis = new Redis(connection);
+  const state = app.get(PipelineExecutionStore).redis;
+  const transport = app.get(PipelineBullMqTransport);
+  const closeState = state.disconnect.bind(state);
+  const disconnect = t.mock.method(state, 'disconnect', () => {
+    closeState();
+    assert.equal(transport.workers.length, 0);
+    assert.equal(transport.queues.size, 0);
+  });
   t.after(async () => {
-    await app.close();
     try {
+      await app.close();
+      assert.equal(disconnect.mock.callCount(), 1);
       assert.equal(await redis.ping(), 'PONG');
       let cursor = '0';
       do {
@@ -108,6 +118,8 @@ async function fixture(t, failItem = false) {
       redis.disconnect();
     }
   });
+  assert.notEqual(state, redis);
+  assert.equal(state, app.get(PipelineRunContextStore).redis);
   await app.init();
   async function settled(id) {
     const key = `${prefix}:run:${id}`;
@@ -151,7 +163,7 @@ async function fixture(t, failItem = false) {
     prefix,
     redis,
     batch: app.get(Batch),
-    transport: app.get(PipelineBullMqTransport),
+    transport,
     store: app.get(PipelineExecutionStore),
     coordinator: app.get(PipelineScopeCoordinator),
     settled,

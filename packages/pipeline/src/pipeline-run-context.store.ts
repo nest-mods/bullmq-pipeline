@@ -1,8 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
-import Redis from 'ioredis';
+import { Injectable } from '@nestjs/common';
+import type Redis from 'ioredis';
 import { PipelineNamespace } from './pipeline-namespace';
-import { PIPELINE_OPTIONS, type PipelineOptions } from './pipeline-options';
 import { normalizePipelinePayload } from './pipeline-payload';
+import { PipelineStateRedis } from './pipeline-state-redis';
 import { PipelineContextMap, PipelineJsonValue } from './pipeline.types';
 
 const CONTEXT_RETENTION_SECONDS = 24 * 60 * 60;
@@ -19,10 +19,10 @@ export class PipelineRunContextStore {
   private readonly redis: Redis;
 
   constructor(
-    @Inject(PIPELINE_OPTIONS) options: PipelineOptions,
+    state: PipelineStateRedis,
     private readonly namespace: PipelineNamespace,
   ) {
-    this.redis = options.connection;
+    this.redis = state.client;
   }
 
   async initialize(runId: string): Promise<void> {

@@ -1,12 +1,13 @@
 import type { FactoryProvider, ModuleMetadata } from '@nestjs/common';
 import type { QueueOptions } from 'bullmq';
-import type Redis from 'ioredis';
+import type { RedisOptions } from 'ioredis';
 
 export const PIPELINE_OPTIONS = Symbol('pipeline:options');
 
 export interface PipelineOptions {
   prefix?: string;
-  connection: Redis;
+  /** Options for the module-owned state client, separate from BullMQ. */
+  connection: RedisOptions;
   bullmq: QueueOptions;
 }
 

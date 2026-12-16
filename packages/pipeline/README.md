@@ -11,6 +11,14 @@ in editors that support Go to Definition. Import from
 `@nest-mods/bullmq-pipeline`; the runtime entry point is compiled JavaScript,
 not the source tree.
 
+## Migrating from 0.1.0 to 0.1.1
+
+**Breaking change:** `PipelineOptions.connection` now takes ioredis
+`RedisOptions`, not a live client. Replace `connection: new Redis(options)` with
+`connection: options` in `forRoot` or `forRootAsync`. Remove the client's
+shutdown hook if it was only for Pipeline. Keep managing any separate Redis
+clients used by your application. `bullmq.connection` is unchanged.
+
 ## Getting started
 
 Use Node.js 24+, NestJS 11, BullMQ 5 and ioredis 5. Add
@@ -20,8 +28,7 @@ Use Node.js 24+, NestJS 11, BullMQ 5 and ioredis 5. Add
 
 ```ts
 import 'reflect-metadata';
-import { Module, OnApplicationShutdown } from '@nestjs/common';
-import { Redis } from 'ioredis';
+import { Module } from '@nestjs/common';
 import {
   Pipeline,
   PipelineBuilder,
@@ -31,7 +38,6 @@ import {
 } from '@nest-mods/bullmq-pipeline';
 
 const connection = { host: '127.0.0.1', port: 6379 };
-const state = new Redis(connection);
 
 @Pipeline('catalog')
 export class Catalog extends PipelineHost<number[]> {
@@ -59,24 +65,21 @@ export class Catalog extends PipelineHost<number[]> {
 @Module({
   imports: [PipelineModule.forRoot({
     prefix: 'catalog-service',
-    connection: state,
+    connection,
     bullmq: { connection },
   })],
   providers: [Catalog],
 })
-export class AppModule implements OnApplicationShutdown {
-  onApplicationShutdown() {
-    state.disconnect();
-  }
-}
+export class AppModule {}
 ```
 
 After application bootstrap, call
 `await app.get(Catalog).start([1, 2], 'batch-42')` to receive `{ id }`, not the
 final result. The optional business key gives the same pipeline a stable run ID.
 Reuse it only for the same logical batch. Call `app.close()` on shutdown; enable
-Nest shutdown hooks for signals. The module closes its workers and queues. The
-application owns the supplied Redis client.
+Nest shutdown hooks for signals. Pipeline creates one state client shared by the
+execution and run context stores. It drains workers, closes queues, then
+disconnects that client.
 
 `PipelineModule.forRootAsync({ imports, inject, useFactory })` accepts the same
 options from a Nest factory. State and queue Redis connections may differ. Do
