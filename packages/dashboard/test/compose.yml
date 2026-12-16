@@ -36,6 +36,10 @@ services:
         source: ../deno.json
         target: /workspace/packages/dashboard/deno.json
         read_only: true
+      # Frozen resolution needs the other workspace member's manifests too.
+      - &pipeline-deno ../../pipeline/deno.json:/workspace/packages/pipeline/deno.json:ro
+      - &pipeline-package ../../pipeline/package.json:/workspace/packages/pipeline/package.json:ro
+      - ../pipeline.types.ts:/workspace/packages/dashboard/pipeline.types.ts:ro
       - type: bind
         source: ./seed.ts
         target: /workspace/packages/dashboard/test/seed.ts
@@ -140,6 +144,8 @@ services:
         source: ../deno.json
         target: /workspace/packages/dashboard/deno.json
         read_only: true
+      - *pipeline-deno
+      - *pipeline-package
       - type: bind
         source: ./assert-bullmq.ts
         target: /workspace/packages/dashboard/test/assert-bullmq.ts
