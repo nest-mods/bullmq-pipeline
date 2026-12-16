@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Stage for npm approval
 
 on:
   push:
@@ -11,9 +11,7 @@ jobs:
   verify:
     uses: ./.github/workflows/ci.yml
 
-  publish:
-    # npm requires a one-time manual publish before OIDC can be configured.
-    if: github.ref_name != 'v0.1.0'
+  stage:
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -33,16 +31,16 @@ jobs:
             if (p.name !== '@nest-mods/bullmq-pipeline' || 'v' + p.version !== process.env.GITHUB_REF_NAME) {
               throw new Error('Release tag must match @nest-mods/bullmq-pipeline v' + p.version);
             }"
-      - name: Publish to npm with OIDC
-        run: npm publish nest-mods-bullmq-pipeline-*.tgz --access public --provenance
+      - name: Stage the verified tarball with npm OIDC
+        run: npm stage publish nest-mods-bullmq-pipeline-*.tgz --access public --provenance
 
-  release:
-    needs: publish
+  draft-release:
+    needs: stage
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

@@ -46,14 +46,19 @@ dashboard extension, and its acceptance sources. See the
 
 Update `packages/pipeline/package.json`, run the checks, and push the matching
 `vX.Y.Z` tag. The `publish.yml` workflow tests the package, verifies the tag and
-package name, publishes the verified tarball to npm with provenance, then
-creates a GitHub release. Branch and pull request builds never publish.
+package name, stages the verified tarball with `npm stage publish --provenance`,
+and creates a draft GitHub release. A green workflow means **staged**, not live.
+Branch and pull request builds never stage packages.
 
-The initial `v0.1.0` tag only verifies and uploads the `pipeline-npm` artifact.
-Publish that tarball manually to bootstrap the package. For subsequent tags, use
-[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with owner
-`nest-mods`, repository `bullmq-pipeline`, workflow `publish.yml`, and no
-environment. No long-lived npm token is used.
+Review the package, version and checksum in **Staged Packages** on npmjs.com.
+Approve with 2FA and verify the public version before publishing the GitHub
+release draft. See
+[npm staged publishing](https://docs.npmjs.com/staged-publishing/).
+
+Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+with owner `nest-mods`, repository `bullmq-pipeline`, workflow `publish.yml`,
+and no environment. Only the `npm stage publish` permission is needed. No
+long-lived npm token is used.
 
 ## License
 
