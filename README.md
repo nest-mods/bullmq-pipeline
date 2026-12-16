@@ -49,8 +49,10 @@ Update `packages/pipeline/package.json`, run the checks, and push the matching
 package name, publishes the verified tarball to npm with provenance, then
 creates a GitHub release. Branch and pull request builds never publish.
 
-Use [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with
-owner `nest-mods`, repository `bullmq-pipeline`, workflow `publish.yml`, and no
+The initial `v0.1.0` tag only verifies and uploads the `pipeline-npm` artifact.
+Publish that tarball manually to bootstrap the package. For subsequent tags, use
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with owner
+`nest-mods`, repository `bullmq-pipeline`, workflow `publish.yml`, and no
 environment. No long-lived npm token is used.
 
 ## License
