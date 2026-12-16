@@ -1,19 +1,13 @@
 # BullMQ Pipeline
 
-Deno workspace for a future NestJS and BullMQ workflow orchestration library and
-its Bull Board pipeline visualization extension.
-
-## Status
-
-The `@nest-mods/bullmq-pipeline` package remains scaffold-only and does not yet
-provide a usable pipeline API. The Bull Board pipeline dashboard is implemented
-and usable as a trusted Deno runtime extension.
+Deno workspace for a NestJS and BullMQ workflow orchestration library and its
+Bull Board pipeline visualization extension.
 
 ## Repository layout
 
-- `packages/pipeline`: scaffold for the future Node.js 24/NestJS npm library
-  `@nest-mods/bullmq-pipeline`, including its npm consumer manifest, empty
-  entrypoint, and test placeholder.
+- [@nest-mods/bullmq-pipeline](packages/pipeline/README.md): Node.js 24 library
+  for NestJS with typed steps, pagination, child workflows, Fork/Join and native
+  BullMQ retries. See the package guide for setup and manual recovery.
 - `packages/dashboard`: implemented Deno runtime extension loaded by Bull Board
   through `mod.ts`. It serves a paged Run list, folded Stage graph,
   status-filtered Node pages, and browser assets under `public/`.
@@ -35,19 +29,29 @@ Do not use npm, pnpm, or Yarn to install dependencies in this repository.
 
 ## Development
 
-Requirement: Deno 2.9.3.
+Requirements: Deno 2.9.3 and Node.js 24. Use an isolated local Redis for worker
+tests.
 
 ```sh
 deno install --frozen
 deno task check
-deno task test:dashboard
+PIPELINE_TEST_REDIS_PORT=16379 deno task test:pipeline
 ```
 
-`deno task check` verifies formatting, lint rules, the pipeline entrypoint, the
-dashboard extension, and its acceptance sources. `deno task test:dashboard` runs
-the real dashboard acceptance with Docker: Bull Board, disposable Redis, Nginx
-proxying with authentication enabled, the mounted local extension, and a fixed
-Puppeteer image running Chromium against the rendered dashboard.
+`deno task check` verifies formatting, lint rules, the Node package build, the
+dashboard extension, and its acceptance sources. See the
+[test guide](packages/pipeline/test/README.md).
+
+## Release
+
+Update `packages/pipeline/package.json`, run the checks, and push the matching
+`vX.Y.Z` tag. The `publish.yml` workflow tests the package, verifies the tag and
+package name, publishes the verified tarball to npm with provenance, then
+creates a GitHub release. Branch and pull request builds never publish.
+
+Use [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) with
+owner `nest-mods`, repository `bullmq-pipeline`, workflow `publish.yml`, and no
+environment. No long-lived npm token is used.
 
 ## License
 

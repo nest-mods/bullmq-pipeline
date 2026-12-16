@@ -1,9 +1,45 @@
 {
   "name": "@nest-mods/bullmq-pipeline",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "NestJS workflow orchestration framework powered by BullMQ",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nest-mods/bullmq-pipeline.git",
+    "directory": "packages/pipeline"
+  },
+  "publishConfig": { "access": "public" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "bullmq": "^5.81.6",
+    "ioredis": "^5.11.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "dependencies": {
+    "elastic-apm-node": "^4.19.0"
+  },
+  "devDependencies": {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/testing": "11.2.12",
+    "@types/node": "24.13.3",
+    "bullmq": "5.81.6",
+    "ioredis": "5.11.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "typescript": "5.9.3"
+  },
   "engines": {
     "node": ">=24"
   }

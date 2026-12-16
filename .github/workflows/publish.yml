@@ -1,0 +1,46 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: pipeline-npm
+      - name: Verify package identity and release tag
+        run: |
+          tar -xOf nest-mods-bullmq-pipeline-*.tgz package/package.json > package.json
+          node -e "const p = require('./package.json');
+            if (p.name !== '@nest-mods/bullmq-pipeline' || 'v' + p.version !== process.env.GITHUB_REF_NAME) {
+              throw new Error('Release tag must match @nest-mods/bullmq-pipeline v' + p.version);
+            }"
+      - name: Publish to npm with OIDC
+        run: npm publish nest-mods-bullmq-pipeline-*.tgz --access public --provenance
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
