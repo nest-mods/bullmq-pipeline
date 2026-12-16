@@ -5,6 +5,12 @@ and worker. Redis tracks runs, branches, step counts, and the input needed to
 retry an interrupted delivery. No separate scheduler or polling service is
 required.
 
+The npm package includes the TypeScript sources under `src/` as reference
+documentation. Declaration maps link the public types to their implementations
+in editors that support Go to Definition. Import from
+`@nest-mods/bullmq-pipeline`; the runtime entry point is compiled JavaScript,
+not the source tree.
+
 ## Getting started
 
 Use Node.js 24+, NestJS 11, BullMQ 5 and ioredis 5. Add

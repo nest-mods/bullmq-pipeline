@@ -29,8 +29,13 @@ jobs:
           sudo apt-get install -y redis-server
           redis-server --bind 127.0.0.1 --port 16379 --save '' --appendonly no --daemonize yes
           PIPELINE_TEST_REDIS_PORT=16379 deno task test:pipeline
-      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Pack and verify source documentation
         working-directory: packages/pipeline
+        run: |
+          archive=$(npm pack --pack-destination "$RUNNER_TEMP" --silent)
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          diff -r src "$RUNNER_TEMP/package/src"
+          test -s "$RUNNER_TEMP/package/dist/index.d.ts.map"
       - uses: actions/upload-artifact@v7
         if: github.ref_type == 'tag'
         with:
